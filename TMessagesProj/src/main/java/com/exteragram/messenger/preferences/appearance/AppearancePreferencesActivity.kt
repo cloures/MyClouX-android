@@ -100,7 +100,12 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         GHOST_UPLOAD_PROGRESS,
         GHOST_HIDE_ONLINE_STATUS,
         GHOST_HIDE_TYPING,
-        VISUAL_PRESET;
+        VISUAL_PRESET,
+        PLAYER_COVER_COLORS,
+        PLAYER_MINI_COVER_COLORS,
+        PLAYER_MOTION_COVERS,
+        PLAYER_PARTICLES,
+        PLAYER_RHYTHM_BACKGROUND;
 
         val id: Int = ordinal + 1
     }
@@ -228,6 +233,12 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(AppearanceItem.CUSTOM_THEMES, getString(R.string.CustomChatThemes), customThemes, linkAlias = "customThemes"))
         items.add(uButton(AppearanceItem.VISUAL_PRESET, "Стиль MyClouX", R.drawable.menu_edit_appearance, subtext = "Готовые сочетания стекла, Material 3 и минимализма"))
         items.add(UItem.asShadow(getString(R.string.CustomChatThemesInfo)))
+        items.add(UItem.asHeader("Эффекты плеера"))
+        items.add(uCheck(AppearanceItem.PLAYER_COVER_COLORS, "Цвета из обложки", playerCoverColors, subtext = "Подстраивать оттенки плеера под обложку альбома"))
+        items.add(uCheck(AppearanceItem.PLAYER_MINI_COVER_COLORS, "Цвета мини-плеера", playerMiniCoverColors, subtext = "Использовать палитру обложки в компактном плеере"))
+        items.add(uCheck(AppearanceItem.PLAYER_MOTION_COVERS, "Живые обложки", playerMotionCovers, subtext = "Анимированные обложки там, где они поддерживаются"))
+        items.add(uCheck(AppearanceItem.PLAYER_PARTICLES, "Частицы", playerParticles, subtext = "Дополнительная анимация в музыкальном плеере"))
+        items.add(uCheck(AppearanceItem.PLAYER_RHYTHM_BACKGROUND, "Фон в ритм музыки", playerRhythmBackground, subtext = "Анимировать фон плеера под воспроизведение"))
 
         items.add(UItem.asHeader(if (SettingsRegistry.markAsNewFeature("Appearance-Sections")) LocaleUtils.applyNewSpan(getString(R.string.Sections)) else getString(R.string.Sections)))
         items.add(createSectionRadiusSliderItem().setSearchable(this).setLinkAlias("sectionRadius", this))
@@ -265,6 +276,11 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
             AppearanceItem.GHOST_UPLOAD_PROGRESS -> toggleBooleanSettingAndRefresh(item) { ghostHideUploadProgress = it }
             AppearanceItem.GHOST_HIDE_ONLINE_STATUS -> toggleBooleanSettingAndRefresh(item) { ghostHideOnlineStatus = it }
             AppearanceItem.GHOST_HIDE_TYPING -> toggleBooleanSettingAndRefresh(item) { ghostHideTyping = it }
+            AppearanceItem.PLAYER_COVER_COLORS -> toggleBooleanSettingAndRefresh(item) { playerCoverColors = it }
+            AppearanceItem.PLAYER_MINI_COVER_COLORS -> toggleBooleanSettingAndRefresh(item) { playerMiniCoverColors = it }
+            AppearanceItem.PLAYER_MOTION_COVERS -> toggleBooleanSettingAndRefresh(item) { playerMotionCovers = it }
+            AppearanceItem.PLAYER_PARTICLES -> toggleBooleanSettingAndRefresh(item) { playerParticles = it }
+            AppearanceItem.PLAYER_RHYTHM_BACKGROUND -> toggleBooleanSettingAndRefresh(item) { playerRhythmBackground = it }
             AppearanceItem.VISUAL_PRESET ->
                 showListDialog(item, arrayOf("ClouX Glass", "Minimal", "Material 3", "Classic"), "Стиль MyClouX", 0) { preset ->
                     when (preset) {
