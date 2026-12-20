@@ -266,7 +266,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
             AppearanceItem.GHOST_HIDE_ONLINE_STATUS -> toggleBooleanSettingAndRefresh(item) { ghostHideOnlineStatus = it }
             AppearanceItem.GHOST_HIDE_TYPING -> toggleBooleanSettingAndRefresh(item) { ghostHideTyping = it }
             AppearanceItem.VISUAL_PRESET ->
-                showListDialog(item, arrayOf("ClouX Glass", "AMOLED Minimal", "Material 3", "Classic"), "Стиль MyClouX", 0) { preset ->
+                showListDialog(item, arrayOf("ClouX Glass", "Minimal", "Material 3", "Classic"), "Стиль MyClouX", 0) { preset ->
                     when (preset) {
                         0 -> {
                             newLoadingStyle = true
