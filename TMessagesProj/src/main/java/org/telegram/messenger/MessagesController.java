@@ -14631,6 +14631,10 @@ public class MessagesController extends BaseController implements NotificationCe
         long dialogId = messageObject.getDialogId();
         getMessagesStorage().markMessagesContentAsRead(dialogId, arrayList, 0, 0);
         getNotificationCenter().postNotificationName(NotificationCenter.messagesReadContent, dialogId, arrayList);
+        // Keep local media-read state, but do not notify the sender while Ghost Mode is active.
+        if (com.exteragram.messenger.ExteraConfig.getGhostMode() && com.exteragram.messenger.ExteraConfig.getGhostHideContentReadReceipts()) {
+            return;
+        }
         if (messageObject.getId() < 0) {
             markMessageAsRead(messageObject.getDialogId(), messageObject.messageOwner.random_id, Integer.MIN_VALUE);
         } else {
