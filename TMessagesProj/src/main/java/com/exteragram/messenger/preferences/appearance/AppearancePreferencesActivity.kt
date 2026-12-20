@@ -279,7 +279,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
                             newPlayerStyle = true
                             glassMessageMenu = true
                             glassOutlineStyle = GlassOutlineStyle.GLARE
-                            headerBlurStyle = HeaderBlurStyle.PROGRESSIVE
+                            headerBlurStyle = HeaderBlurStyle.FADE
                             gooeyAvatarAnimation = true
                             sectionRadius = 20f
                             dividerStyle = DividerStyle.HIDDEN
