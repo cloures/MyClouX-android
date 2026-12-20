@@ -1,0 +1,64 @@
+name: MyClouX Android (current base)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - mycloux/exteragram-base
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android components
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;4.0.0"
+          yes | sdkmanager --licenses >/dev/null || true
+
+      - name: Prepare build configuration
+        run: |
+          cat > API_KEYS <<'EOF'
+          APP_ID = 6
+          APP_HASH = "eb06d4abfb49dc3eeb1aeb98ae0f581e"
+          MAPS_V2_API =
+          SIGNING_KEY_PASSWORD = mycloux-ci
+          SIGNING_KEY_ALIAS = mycloux
+          SIGNING_KEY_STORE_PASSWORD = mycloux-ci
+          EOF
+          mkdir -p TMessagesProj/config
+          keytool -genkeypair -v -keystore TMessagesProj/config/exteraGram.jks -storepass mycloux-ci -keypass mycloux-ci -alias mycloux -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=MyClouX, OU=CI, O=MyClouX, L=Unknown, ST=Unknown, C=US"
+
+      - name: Build MyClouX Lite beta APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace :TMessagesProj:assembleLiteBetaDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyClouX-Android-current-base
+          path: TMessagesProj/build/outputs/apk/lite/beta/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
