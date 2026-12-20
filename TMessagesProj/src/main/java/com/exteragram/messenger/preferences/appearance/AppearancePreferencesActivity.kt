@@ -348,7 +348,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
                             glassOutlineStyle = GlassOutlineStyle.HIDDEN
                             headerBlurStyle = HeaderBlurStyle.DEFAULT
                             gooeyAvatarAnimation = false
-                            sectionRadius = DEFAULT_SECTION_RADIUS_DP.toFloat()
+                            sectionRadius = 20f
                             dividerStyle = DividerStyle.LINE
                             sectionsSeparatedHeaders = true
                         }
