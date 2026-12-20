@@ -1,9 +1,10 @@
-name: MyClouX Android (current base)
+name: MyClouX Android (feature suite)
 on:
   workflow_dispatch:
   push:
     branches:
       - mycloux/exteragram-base
+      - mycloux/feature-suite
 permissions:
   contents: read
 jobs:
@@ -61,7 +62,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MyClouX-Android-current-base
+          name: MyClouX-Android-feature-suite
           path: artifacts/*.apk
           if-no-files-found: error
           retention-days: 14
