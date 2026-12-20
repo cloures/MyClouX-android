@@ -98,7 +98,8 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         GHOST_MODE,
         GHOST_READ_RECEIPTS,
         GHOST_UPLOAD_PROGRESS,
-        GHOST_HIDE_ONLINE_STATUS;
+        GHOST_HIDE_ONLINE_STATUS,
+        GHOST_HIDE_TYPING;
 
         val id: Int = ordinal + 1
     }
@@ -246,6 +247,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(AppearanceItem.GHOST_READ_RECEIPTS, "Не отправлять отметки о прочтении", ghostHideReadReceipts, subtext = "Локальное состояние чатов сохраняется; серверные отметки не отправляются").setEnabled(ghostMode))
         items.add(uCheck(AppearanceItem.GHOST_UPLOAD_PROGRESS, "Скрывать прогресс отправки", ghostHideUploadProgress, subtext = "Не отправлять индикаторы загрузки медиа").setEnabled(ghostMode))
         items.add(uCheck(AppearanceItem.GHOST_HIDE_ONLINE_STATUS, "Скрывать статус «в сети»", ghostHideOnlineStatus, subtext = "Отправлять статус офлайн, пока включён Ghost Mode").setEnabled(ghostMode))
+        items.add(uCheck(AppearanceItem.GHOST_HIDE_TYPING, "Не показывать «печатает…»", ghostHideTyping, subtext = "Также скрывает запись голосового и выбор стикера").setEnabled(ghostMode))
         items.add(UItem.asShadow())
     }
 
@@ -260,6 +262,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
             AppearanceItem.GHOST_READ_RECEIPTS -> toggleBooleanSettingAndRefresh(item) { ghostHideReadReceipts = it }
             AppearanceItem.GHOST_UPLOAD_PROGRESS -> toggleBooleanSettingAndRefresh(item) { ghostHideUploadProgress = it }
             AppearanceItem.GHOST_HIDE_ONLINE_STATUS -> toggleBooleanSettingAndRefresh(item) { ghostHideOnlineStatus = it }
+            AppearanceItem.GHOST_HIDE_TYPING -> toggleBooleanSettingAndRefresh(item) { ghostHideTyping = it }
             AppearanceItem.SINGLE_CORNER_RADIUS -> {
                 toggleBooleanSettingAndRefresh(item) { singleCornerRadius = it }
                 parentLayout.rebuildFragments(0)
