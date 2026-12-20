@@ -244,6 +244,12 @@ var avatarCorners by FloatPref(28.0f)
 var singleCornerRadius by BooleanPref(false)
 var dividerStyle by EnumPref(DividerStyle.LINE)
 var forceSnow by BooleanPref(false)
+
+// MyClouX Ghost Mode: keep local chat behavior while suppressing selected outgoing signals.
+var ghostMode by BooleanPref(false)
+var ghostHideReadReceipts by BooleanPref(true)
+var ghostHideContentReadReceipts by BooleanPref(true)
+var ghostHideUploadProgress by BooleanPref(true)
 var hideActionBarStatus by BooleanPref(false)
 var centerTitle by BooleanPref(false)
 var hideStories by BooleanPref(false)

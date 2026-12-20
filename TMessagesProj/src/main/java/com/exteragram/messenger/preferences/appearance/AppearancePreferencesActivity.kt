@@ -94,7 +94,10 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         NEW_NAVIGATION_BAR_STYLE,
         NEW_FAB_STYLE,
         NEW_PROFILE_ACTIONS_STYLE,
-        NEW_PLAYER_STYLE;
+        NEW_PLAYER_STYLE,
+        GHOST_MODE,
+        GHOST_READ_RECEIPTS,
+        GHOST_UPLOAD_PROGRESS;
 
         val id: Int = ordinal + 1
     }
@@ -236,12 +239,24 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(AppearanceItem.GLASS_MESSAGE_MENU, getString(R.string.GlassMessageMenu), glassMessageMenu, getString(R.string.GlassMessageMenuInfo), linkAlias = "glassMessageMenu"))
         items.addIf(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S, uButton(AppearanceItem.HEADER_BLUR_STYLE, getString(R.string.HeaderBlurStyle), value = getHeaderBlurStyleName(currentHeaderBlurStyle()), linkAlias = "headerBlurStyle"))
         items.add(UItem.asShadow())
+
+        items.add(UItem.asHeader("MyClouX Ghost Mode"))
+        items.add(uCheck(AppearanceItem.GHOST_MODE, "Включить Ghost Mode", ghostMode, subtext = "Скрывает выбранные действия от собеседников"))
+        items.add(uCheck(AppearanceItem.GHOST_READ_RECEIPTS, "Не отправлять отметки о прочтении", ghostHideReadReceipts, subtext = "Локальное состояние чатов сохраняется; серверные отметки не отправляются").setEnabled(ghostMode))
+        items.add(uCheck(AppearanceItem.GHOST_UPLOAD_PROGRESS, "Скрывать прогресс отправки", ghostHideUploadProgress, subtext = "Не отправлять индикаторы загрузки медиа").setEnabled(ghostMode))
+        items.add(UItem.asShadow())
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         if (item.id <= 0 || item.id > AppearanceItem.entries.size) return
         val clickedItem = AppearanceItem.entries[item.id - 1]
         when (clickedItem) {
+            AppearanceItem.GHOST_MODE -> {
+                toggleBooleanSettingAndRefresh(item) { ghostMode = it }
+                listView.adapter?.update(true)
+            }
+            AppearanceItem.GHOST_READ_RECEIPTS -> toggleBooleanSettingAndRefresh(item) { ghostHideReadReceipts = it }
+            AppearanceItem.GHOST_UPLOAD_PROGRESS -> toggleBooleanSettingAndRefresh(item) { ghostHideUploadProgress = it }
             AppearanceItem.SINGLE_CORNER_RADIUS -> {
                 toggleBooleanSettingAndRefresh(item) { singleCornerRadius = it }
                 parentLayout.rebuildFragments(0)
