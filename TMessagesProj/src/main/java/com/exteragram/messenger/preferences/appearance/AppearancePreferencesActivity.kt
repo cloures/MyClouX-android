@@ -99,7 +99,8 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         GHOST_READ_RECEIPTS,
         GHOST_UPLOAD_PROGRESS,
         GHOST_HIDE_ONLINE_STATUS,
-        GHOST_HIDE_TYPING;
+        GHOST_HIDE_TYPING,
+        VISUAL_PRESET;
 
         val id: Int = ordinal + 1
     }
@@ -225,6 +226,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         md3Styles.fill(items)
         items.add(uCheck(AppearanceItem.GOOEY_AVATAR_ANIMATION, getString(R.string.GooeyAvatarAnimation), gooeyAvatarAnimation, linkAlias = "gooeyAvatarAnimation"))
         items.add(uCheck(AppearanceItem.CUSTOM_THEMES, getString(R.string.CustomChatThemes), customThemes, linkAlias = "customThemes"))
+        items.add(uButton(AppearanceItem.VISUAL_PRESET, "Стиль MyClouX", R.drawable.menu_edit_appearance, subtext = "Готовые сочетания стекла, Material 3 и минимализма"))
         items.add(UItem.asShadow(getString(R.string.CustomChatThemesInfo)))
 
         items.add(UItem.asHeader(if (SettingsRegistry.markAsNewFeature("Appearance-Sections")) LocaleUtils.applyNewSpan(getString(R.string.Sections)) else getString(R.string.Sections)))
@@ -263,6 +265,82 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
             AppearanceItem.GHOST_UPLOAD_PROGRESS -> toggleBooleanSettingAndRefresh(item) { ghostHideUploadProgress = it }
             AppearanceItem.GHOST_HIDE_ONLINE_STATUS -> toggleBooleanSettingAndRefresh(item) { ghostHideOnlineStatus = it }
             AppearanceItem.GHOST_HIDE_TYPING -> toggleBooleanSettingAndRefresh(item) { ghostHideTyping = it }
+            AppearanceItem.VISUAL_PRESET ->
+                showListDialog(item, arrayOf("ClouX Glass", "AMOLED Minimal", "Material 3", "Classic"), "Стиль MyClouX", 0) { preset ->
+                    when (preset) {
+                        0 -> {
+                            newLoadingStyle = true
+                            newSliderStyle = true
+                            newSwitchStyle = true
+                            newChatHeaderStyle = true
+                            newNavigationBarStyle = true
+                            newFabStyle = true
+                            newProfileActionsStyle = true
+                            newPlayerStyle = true
+                            glassMessageMenu = true
+                            glassOutlineStyle = GlassOutlineStyle.GLARE
+                            headerBlurStyle = HeaderBlurStyle.PROGRESSIVE
+                            gooeyAvatarAnimation = true
+                            sectionRadius = 20f
+                            dividerStyle = DividerStyle.HIDDEN
+                            sectionsSeparatedHeaders = true
+                        }
+                        1 -> {
+                            newLoadingStyle = true
+                            newSliderStyle = true
+                            newSwitchStyle = true
+                            newChatHeaderStyle = false
+                            newNavigationBarStyle = false
+                            newFabStyle = false
+                            newProfileActionsStyle = false
+                            newPlayerStyle = false
+                            glassMessageMenu = false
+                            glassOutlineStyle = GlassOutlineStyle.HIDDEN
+                            headerBlurStyle = HeaderBlurStyle.DEFAULT
+                            gooeyAvatarAnimation = false
+                            sectionRadius = 12f
+                            dividerStyle = DividerStyle.HIDDEN
+                            sectionsSeparatedHeaders = false
+                        }
+                        2 -> {
+                            newLoadingStyle = true
+                            newSliderStyle = true
+                            newSwitchStyle = true
+                            newChatHeaderStyle = true
+                            newNavigationBarStyle = true
+                            newFabStyle = true
+                            newProfileActionsStyle = true
+                            newPlayerStyle = true
+                            glassMessageMenu = false
+                            glassOutlineStyle = GlassOutlineStyle.SOLID
+                            headerBlurStyle = HeaderBlurStyle.FADE
+                            gooeyAvatarAnimation = true
+                            sectionRadius = 24f
+                            dividerStyle = DividerStyle.LINE
+                            sectionsSeparatedHeaders = true
+                        }
+                        else -> {
+                            newLoadingStyle = false
+                            newSliderStyle = false
+                            newSwitchStyle = false
+                            newChatHeaderStyle = false
+                            newNavigationBarStyle = false
+                            newFabStyle = false
+                            newProfileActionsStyle = false
+                            newPlayerStyle = false
+                            glassMessageMenu = false
+                            glassOutlineStyle = GlassOutlineStyle.HIDDEN
+                            headerBlurStyle = HeaderBlurStyle.DEFAULT
+                            gooeyAvatarAnimation = false
+                            sectionRadius = DEFAULT_SECTION_RADIUS_DP.toFloat()
+                            dividerStyle = DividerStyle.LINE
+                            sectionsSeparatedHeaders = true
+                        }
+                    }
+                    handleDividerStyleChange()
+                    updateHeaderFade()
+                    listView.adapter?.update(true)
+                }
             AppearanceItem.SINGLE_CORNER_RADIUS -> {
                 toggleBooleanSettingAndRefresh(item) { singleCornerRadius = it }
                 parentLayout.rebuildFragments(0)
