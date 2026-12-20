@@ -11533,9 +11533,14 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean sendTyping(long dialogId, long threadMsgId, int action, String emojicon, int classGuid) {
-        // Ghost Mode suppresses upload progress actions, but deliberately keeps ordinary typing indicators.
-        if (com.exteragram.messenger.ExteraConfig.getGhostMode() && com.exteragram.messenger.ExteraConfig.getGhostHideUploadProgress() && action >= 3 && action <= 8) {
-            return false;
+        // AyuGram-style Ghost Mode: suppress typing/sticker/game indicators and media upload progress independently.
+        if (com.exteragram.messenger.ExteraConfig.getGhostMode()) {
+            if (com.exteragram.messenger.ExteraConfig.getGhostHideTyping() && (action == 0 || action == 1 || action == 6)) {
+                return false;
+            }
+            if (com.exteragram.messenger.ExteraConfig.getGhostHideUploadProgress() && action >= 3 && action <= 8) {
+                return false;
+            }
         }
         if (action < 0 || action >= sendingTypings.length || dialogId == 0) {
             return false;
