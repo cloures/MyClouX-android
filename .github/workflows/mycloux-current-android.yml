@@ -1,0 +1,67 @@
+name: MyClouX Android (current base)
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - mycloux/exteragram-base
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Android components
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n1)"
+          test -x "$SDKMANAGER"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          set -o pipefail
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865"
+      - name: Prepare build configuration
+        shell: bash
+        run: |
+          {
+            echo 'APP_ID = 6'
+            printf 'APP_HASH = "%s%s"\n' 'eb06d4abfb49dc3e' 'eb1aeb98ae0f581e'
+            echo 'MAPS_V2_API ='
+            echo 'SIGNING_KEY_PASSWORD = mycloux-ci'
+            echo 'SIGNING_KEY_ALIAS = mycloux'
+            echo 'SIGNING_KEY_STORE_PASSWORD = mycloux-ci'
+          } > API_KEYS
+          mkdir -p TMessagesProj/config
+          keytool -genkeypair -v -keystore TMessagesProj/config/exteraGram.jks -storepass mycloux-ci -keypass mycloux-ci -alias mycloux -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=MyClouX, OU=CI, O=MyClouX, L=Unknown, ST=Unknown, C=US"
+      - name: Build MyClouX Lite beta APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace :TMessagesProj:assembleLiteBetaDebug
+      - name: Collect APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          find TMessagesProj/build/outputs -type f -name '*.apk' -print
+          find TMessagesProj/build/outputs -type f -name '*.apk' -exec cp '{}' artifacts/ \;
+          test -n "$(find artifacts -maxdepth 1 -type f -name '*.apk' -print -quit)"
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyClouX-Android-current-base
+          path: artifacts/*.apk
+          if-no-files-found: error
+          retention-days: 14
