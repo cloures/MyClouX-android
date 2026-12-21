@@ -9406,6 +9406,26 @@ public class MessagesController extends BaseController implements NotificationCe
         return inputWallPaper;
     }
 
+    private boolean shouldPreserveDeletedMessage(long dialogId, int messageId) {
+        if (!ExteraConfig.ghostAntiDelete) {
+            return false;
+        }
+        if (dialogId == 0) {
+            MessageObject message = dialogMessagesByIds.get(messageId);
+            return message != null && !message.messageOwner.out;
+        }
+        ArrayList<MessageObject> messages = dialogMessage.get(dialogId);
+        if (messages != null) {
+            for (int i = 0; i < messages.size(); i++) {
+                MessageObject message = messages.get(i);
+                if (message != null && message.getId() == messageId) {
+                    return !message.messageOwner.out;
+                }
+            }
+        }
+        return false;
+    }
+
     public void markDialogMessageAsDeleted(long dialogId, ArrayList<Integer> messages) {
         ArrayList<MessageObject> objs = dialogMessage.get(dialogId);
         if (objs != null) {
@@ -19142,7 +19162,12 @@ public class MessagesController extends BaseController implements NotificationCe
                     arrayList = new ArrayList<>();
                     deletedMessages.put(0, arrayList);
                 }
-                arrayList.addAll(update.messages);
+                for (int i = 0; i < update.messages.size(); i++) {
+                    int messageId = update.messages.get(i);
+                    if (!shouldPreserveDeletedMessage(0, messageId)) {
+                        arrayList.add(messageId);
+                    }
+                }
             } else if (baseUpdate instanceof TL_update.TL_updateDeleteQuickReplyMessages) {
                 TL_update.TL_updateDeleteQuickReplyMessages update = (TL_update.TL_updateDeleteQuickReplyMessages) baseUpdate;
                 if (deletedQuickReplyMessages == null) {
@@ -19672,7 +19697,12 @@ public class MessagesController extends BaseController implements NotificationCe
                     arrayList = new ArrayList<>();
                     deletedMessages.put(dialogId, arrayList);
                 }
-                arrayList.addAll(update.messages);
+                for (int i = 0; i < update.messages.size(); i++) {
+                    int messageId = update.messages.get(i);
+                    if (!shouldPreserveDeletedMessage(dialogId, messageId)) {
+                        arrayList.add(messageId);
+                    }
+                }
             } else if (baseUpdate instanceof TL_update.TL_updateChannel) {
                 if (BuildVars.LOGS_ENABLED) {
                     TL_update.TL_updateChannel update = (TL_update.TL_updateChannel) baseUpdate;
