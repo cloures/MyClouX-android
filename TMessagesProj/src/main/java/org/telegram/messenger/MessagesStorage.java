@@ -8170,7 +8170,6 @@ public class MessagesStorage extends BaseController {
                     if (data != null) {
                         TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
                         if (message != null) {
-                            message.readAttachPath(data, getUserConfig().clientUserId);
                             messages.add(message);
                         }
                         data.reuse();
