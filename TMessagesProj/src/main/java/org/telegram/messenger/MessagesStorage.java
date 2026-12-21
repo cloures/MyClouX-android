@@ -8262,6 +8262,39 @@ public class MessagesStorage extends BaseController {
         });
     }
 
+    public void getArchivedDeletedMessageCount(Consumer<Integer> callback) {
+        storageQueue.postRunnable(() -> {
+            int count = 0;
+            SQLiteCursor cursor = null;
+            try {
+                cursor = database.queryFinalized("SELECT COUNT(*) FROM mycloux_deleted_messages");
+                if (cursor.next()) {
+                    count = cursor.intValue(0);
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (cursor != null) {
+                    cursor.dispose();
+                }
+            }
+            final int result = count;
+            if (callback != null) {
+                AndroidUtilities.runOnUIThread(() -> callback.accept(result));
+            }
+        });
+    }
+
+    public void clearArchivedDeletedMessages() {
+        storageQueue.postRunnable(() -> {
+            try {
+                database.executeFast("DELETE FROM mycloux_deleted_messages").stepThis().dispose();
+            } catch (Exception e) {
+                FileLog.e(e);
+            }
+        });
+    }
+
     public TLRPC.Message getMessage(long dialogId, long msgId) {
         CountDownLatch countDownLatch = new CountDownLatch(1);
         AtomicReference<TLRPC.Message> ref = new AtomicReference<>();
