@@ -8220,6 +8220,48 @@ public class MessagesStorage extends BaseController {
         });
     }
 
+    /**
+     * Searches the local deleted-message archive. The scan is bounded so a large
+     * archive cannot monopolize the storage queue.
+     */
+    public void searchArchivedDeletedMessages(String query, int limit, Consumer<ArrayList<TLRPC.Message>> callback) {
+        String normalizedQuery = query == null ? "" : query.trim().toLowerCase();
+        int safeLimit = Math.max(1, Math.min(limit, 100));
+        storageQueue.postRunnable(() -> {
+            ArrayList<TLRPC.Message> matches = new ArrayList<>();
+            SQLiteCursor cursor = null;
+            try {
+                if (!normalizedQuery.isEmpty()) {
+                    cursor = database.queryFinalized("SELECT data FROM mycloux_deleted_messages ORDER BY date DESC LIMIT 5000");
+                    while (cursor.next() && matches.size() < safeLimit) {
+                        NativeByteBuffer data = cursor.byteBufferValue(0);
+                        if (data == null) {
+                            continue;
+                        }
+                        try {
+                            TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
+                            if (message != null && message.message != null
+                                    && message.message.toLowerCase().contains(normalizedQuery)) {
+                                matches.add(message);
+                            }
+                        } finally {
+                            data.reuse();
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (cursor != null) {
+                    cursor.dispose();
+                }
+            }
+            if (callback != null) {
+                AndroidUtilities.runOnUIThread(() -> callback.accept(matches));
+            }
+        });
+    }
+
     public TLRPC.Message getMessage(long dialogId, long msgId) {
         CountDownLatch countDownLatch = new CountDownLatch(1);
         AtomicReference<TLRPC.Message> ref = new AtomicReference<>();
