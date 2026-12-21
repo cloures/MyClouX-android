@@ -556,6 +556,7 @@ public class MessagesStorage extends BaseController {
 
     public static void createTables(SQLiteDatabase database) throws SQLiteException {
         database.executeFast("CREATE TABLE messages_holes(uid INTEGER, start INTEGER, end INTEGER, PRIMARY KEY(uid, start));").stepThis().dispose();
+        database.executeFast("CREATE TABLE IF NOT EXISTS mycloux_deleted_messages(uid INTEGER NOT NULL, mid INTEGER NOT NULL, date INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY(uid, mid));").stepThis().dispose();
         database.executeFast("CREATE INDEX IF NOT EXISTS uid_end_messages_holes_4_dialogs ON messages_holes(uid, end);").stepThis().dispose();
 
         database.executeFast("CREATE TABLE media_holes_v2(uid INTEGER, type INTEGER, start INTEGER, end INTEGER, PRIMARY KEY(uid, type, start));").stepThis().dispose();
@@ -8069,6 +8070,35 @@ public class MessagesStorage extends BaseController {
             checkSQLException(e);
         }
         return result[0];
+    }
+
+    public void archiveDeletedMessage(long dialogId, TLRPC.Message message) {
+        if (message == null || message.out || message.ttl > 0 || message.ttl_period > 0 || DialogObject.isEncryptedDialog(dialogId)) {
+            return;
+        }
+        storageQueue.postRunnable(() -> {
+            NativeByteBuffer data = null;
+            SQLitePreparedStatement state = null;
+            try {
+                data = new NativeByteBuffer(message.getObjectSize());
+                message.serializeToStream(data);
+                state = database.executeFast("REPLACE INTO mycloux_deleted_messages(uid, mid, date, data) VALUES(?, ?, ?, ?)");
+                state.bindLong(1, dialogId);
+                state.bindInteger(2, message.id);
+                state.bindInteger(3, (int) (System.currentTimeMillis() / 1000));
+                state.bindByteBuffer(4, data);
+                state.step();
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (state != null) {
+                    state.dispose();
+                }
+                if (data != null) {
+                    data.reuse();
+                }
+            }
+        });
     }
 
     public TLRPC.Message getMessage(long dialogId, long msgId) {
