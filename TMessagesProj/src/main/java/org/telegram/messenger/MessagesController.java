@@ -9427,9 +9427,10 @@ public class MessagesController extends BaseController implements NotificationCe
                     }
                 }
             }
-            if (source == null) {
-                source = getMessagesStorage().getMessage(dialogId, messageId);
-            }
+            // Deletion updates can be processed on the UI thread. Do not call the
+            // synchronous MessagesStorage.getMessage() here: it waits for the
+            // storage queue and can freeze the interface. Archive only a message
+            // that is already available in the in-memory dialog cache.
         }
         if (source == null || source.out || source.ttl > 0 || source.ttl_period > 0) {
             return false;
