@@ -356,9 +356,13 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
                             sectionsSeparatedHeaders = true
                         }
                     }
+                    // Apply the selected preset to the global theme and recreate screens
+                    // that cache appearance-dependent views.
+                    Theme.applyCommonTheme()
                     handleDividerStyleChange()
                     updateHeaderFade()
                     listView.adapter?.update(true)
+                    parentLayout.rebuildFragments(REBUILD_FLAG_REBUILD_LAST)
                 }, skipIfValueNotUpdated = false)
             AppearanceItem.SINGLE_CORNER_RADIUS -> {
                 toggleBooleanSettingAndRefresh(item) { singleCornerRadius = it }
