@@ -8157,6 +8157,28 @@ public class MessagesStorage extends BaseController {
         });
     }
 
+    public void getArchivedDeletedDialogs(Consumer<ArrayList<Long>> callback) {
+        storageQueue.postRunnable(() -> {
+            ArrayList<Long> dialogIds = new ArrayList<>();
+            SQLiteCursor cursor = null;
+            try {
+                cursor = database.queryFinalized("SELECT uid FROM mycloux_deleted_messages GROUP BY uid ORDER BY MAX(date) DESC");
+                while (cursor.next()) {
+                    dialogIds.add(cursor.longValue(0));
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (cursor != null) {
+                    cursor.dispose();
+                }
+            }
+            if (callback != null) {
+                AndroidUtilities.runOnUIThread(() -> callback.accept(dialogIds));
+            }
+        });
+    }
+
     public void getArchivedDeletedMessages(long dialogId, int limit, int offset, Consumer<ArrayList<TLRPC.Message>> callback) {
         int safeLimit = Math.max(1, Math.min(limit, 200));
         int safeOffset = Math.max(0, offset);
