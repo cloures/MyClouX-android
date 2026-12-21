@@ -282,7 +282,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
             AppearanceItem.PLAYER_PARTICLES -> toggleBooleanSettingAndRefresh(item) { playerParticles = it }
             AppearanceItem.PLAYER_RHYTHM_BACKGROUND -> toggleBooleanSettingAndRefresh(item) { playerRhythmBackground = it }
             AppearanceItem.VISUAL_PRESET ->
-                showListDialog(item, arrayOf("ClouX Glass", "Minimal", "Material 3", "Classic"), "Стиль MyClouX", 0) { preset ->
+                showListDialog(item, arrayOf("ClouX Glass", "Minimal", "Material 3", "Classic"), null, "Стиль MyClouX", 0, { preset ->
                     when (preset) {
                         0 -> {
                             newLoadingStyle = true
@@ -356,7 +356,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
                     handleDividerStyleChange()
                     updateHeaderFade()
                     listView.adapter?.update(true)
-                }
+                }, skipIfValueNotUpdated = false)
             AppearanceItem.SINGLE_CORNER_RADIUS -> {
                 toggleBooleanSettingAndRefresh(item) { singleCornerRadius = it }
                 parentLayout.rebuildFragments(0)
