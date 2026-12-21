@@ -9407,23 +9407,35 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     private boolean shouldPreserveDeletedMessage(long dialogId, int messageId) {
-        if (!ExteraConfig.getGhostAntiDelete()) {
+        if (!ExteraConfig.getGhostAntiDelete() || messageId <= 0 || DialogObject.isEncryptedDialog(dialogId)) {
             return false;
         }
+        TLRPC.Message source = null;
         if (dialogId == 0) {
             MessageObject message = dialogMessagesByIds.get(messageId);
-            return message != null && !message.messageOwner.out;
-        }
-        ArrayList<MessageObject> messages = dialogMessage.get(dialogId);
-        if (messages != null) {
-            for (int i = 0; i < messages.size(); i++) {
-                MessageObject message = messages.get(i);
-                if (message != null && message.getId() == messageId) {
-                    return !message.messageOwner.out;
+            if (message != null) {
+                source = message.messageOwner;
+            }
+        } else {
+            ArrayList<MessageObject> messages = dialogMessage.get(dialogId);
+            if (messages != null) {
+                for (int i = 0; i < messages.size(); i++) {
+                    MessageObject message = messages.get(i);
+                    if (message != null && message.getId() == messageId) {
+                        source = message.messageOwner;
+                        break;
+                    }
                 }
             }
+            if (source == null) {
+                source = getMessagesStorage().getMessage(dialogId, messageId);
+            }
         }
-        return false;
+        if (source == null || source.out || source.ttl > 0 || source.ttl_period > 0) {
+            return false;
+        }
+        getMessagesStorage().archiveDeletedMessage(dialogId, source);
+        return true;
     }
 
     public void markDialogMessageAsDeleted(long dialogId, ArrayList<Integer> messages) {
