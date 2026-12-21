@@ -105,7 +105,8 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         PLAYER_MINI_COVER_COLORS,
         PLAYER_MOTION_COVERS,
         PLAYER_PARTICLES,
-        PLAYER_RHYTHM_BACKGROUND;
+        PLAYER_RHYTHM_BACKGROUND,
+        GHOST_ANTI_DELETE;
 
         val id: Int = ordinal + 1
     }
@@ -261,6 +262,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(AppearanceItem.GHOST_UPLOAD_PROGRESS, "Скрывать прогресс отправки", ghostHideUploadProgress, subtext = "Не отправлять индикаторы загрузки медиа").setEnabled(ghostMode))
         items.add(uCheck(AppearanceItem.GHOST_HIDE_ONLINE_STATUS, "Скрывать статус «в сети»", ghostHideOnlineStatus, subtext = "Отправлять статус офлайн, пока включён Ghost Mode").setEnabled(ghostMode))
         items.add(uCheck(AppearanceItem.GHOST_HIDE_TYPING, "Не показывать «печатает…»", ghostHideTyping, subtext = "Также скрывает запись голосового и выбор стикера").setEnabled(ghostMode))
+        items.add(uCheck(AppearanceItem.GHOST_ANTI_DELETE, "Оставлять удалённые сообщения в чате", ghostAntiDelete, subtext = "Сохраняет входящие сообщения, удалённые собеседником, на этом устройстве"))
         items.add(UItem.asShadow())
     }
 
@@ -276,6 +278,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
             AppearanceItem.GHOST_UPLOAD_PROGRESS -> toggleBooleanSettingAndRefresh(item) { ghostHideUploadProgress = it }
             AppearanceItem.GHOST_HIDE_ONLINE_STATUS -> toggleBooleanSettingAndRefresh(item) { ghostHideOnlineStatus = it }
             AppearanceItem.GHOST_HIDE_TYPING -> toggleBooleanSettingAndRefresh(item) { ghostHideTyping = it }
+            AppearanceItem.GHOST_ANTI_DELETE -> toggleBooleanSettingAndRefresh(item) { ghostAntiDelete = it }
             AppearanceItem.PLAYER_COVER_COLORS -> toggleBooleanSettingAndRefresh(item) { playerCoverColors = it }
             AppearanceItem.PLAYER_MINI_COVER_COLORS -> toggleBooleanSettingAndRefresh(item) { playerMiniCoverColors = it }
             AppearanceItem.PLAYER_MOTION_COVERS -> toggleBooleanSettingAndRefresh(item) { playerMotionCovers = it }
