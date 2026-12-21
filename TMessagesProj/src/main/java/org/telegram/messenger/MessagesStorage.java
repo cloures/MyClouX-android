@@ -8101,6 +8101,62 @@ public class MessagesStorage extends BaseController {
         });
     }
 
+    /**
+     * Archives a previously stored incoming message without blocking the caller.
+     * This is used when a delete update arrives after the message left the in-memory cache.
+     */
+    public void archiveDeletedMessageById(long dialogId, int messageId) {
+        if (messageId <= 0 || DialogObject.isEncryptedDialog(dialogId)) {
+            return;
+        }
+        storageQueue.postRunnable(() -> {
+            SQLiteCursor cursor = null;
+            NativeByteBuffer data = null;
+            try {
+                cursor = database.queryFinalized("SELECT data FROM messages_v2 WHERE uid = " + dialogId + " AND mid = " + messageId + " LIMIT 1");
+                if (cursor.next()) {
+                    data = cursor.byteBufferValue(0);
+                    if (data != null) {
+                        TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
+                        if (message != null) {
+                            message.readAttachPath(data, getUserConfig().clientUserId);
+                            if (!message.out && message.ttl <= 0 && message.ttl_period <= 0) {
+                                NativeByteBuffer archivedData = null;
+                                SQLitePreparedStatement state = null;
+                                try {
+                                    archivedData = new NativeByteBuffer(message.getObjectSize());
+                                    message.serializeToStream(archivedData);
+                                    state = database.executeFast("REPLACE INTO mycloux_deleted_messages(uid, mid, date, data) VALUES(?, ?, ?, ?)");
+                                    state.bindLong(1, dialogId);
+                                    state.bindInteger(2, message.id);
+                                    state.bindInteger(3, (int) (System.currentTimeMillis() / 1000));
+                                    state.bindByteBuffer(4, archivedData);
+                                    state.step();
+                                } finally {
+                                    if (state != null) {
+                                        state.dispose();
+                                    }
+                                    if (archivedData != null) {
+                                        archivedData.reuse();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (cursor != null) {
+                    cursor.dispose();
+                }
+                if (data != null) {
+                    data.reuse();
+                }
+            }
+        });
+    }
+
     public TLRPC.Message getMessage(long dialogId, long msgId) {
         CountDownLatch countDownLatch = new CountDownLatch(1);
         AtomicReference<TLRPC.Message> ref = new AtomicReference<>();
