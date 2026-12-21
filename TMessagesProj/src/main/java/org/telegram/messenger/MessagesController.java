@@ -17869,35 +17869,41 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     protected void deleteMessagesByPush(long dialogId, ArrayList<Integer> ids, long channelId) {
-        getMessagesStorage().getStorageQueue().postRunnable(() -> {
-            AndroidUtilities.runOnUIThread(() -> {
-                getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, ids, channelId, false);
-                if (channelId == 0) {
-                    for (int b = 0, size2 = ids.size(); b < size2; b++) {
-                        Integer id = ids.get(b);
-                        MessageObject obj = dialogMessagesByIds.get(id);
-                        if (obj != null) {
+        AndroidUtilities.runOnUIThread(() -> {
+            ArrayList<Integer> idsToDelete = new ArrayList<>();
+            for (int i = 0; i < ids.size(); i++) {
+                int messageId = ids.get(i);
+                if (!shouldPreserveDeletedMessage(channelId == 0 ? 0 : dialogId, messageId)) {
+                    idsToDelete.add(messageId);
+                }
+            }
+            if (idsToDelete.isEmpty()) {
+                return;
+            }
+            getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, idsToDelete, channelId, false);
+            if (channelId == 0) {
+                for (int i = 0; i < idsToDelete.size(); i++) {
+                    MessageObject obj = dialogMessagesByIds.get(idsToDelete.get(i));
+                    if (obj != null) {
+                        obj.deleted = true;
+                    }
+                }
+            } else {
+                ArrayList<MessageObject> objs = dialogMessage.get(-channelId);
+                if (objs != null) {
+                    for (int i = 0; i < objs.size(); ++i) {
+                        MessageObject obj = objs.get(i);
+                        if (obj != null && idsToDelete.contains(obj.getId())) {
                             obj.deleted = true;
                         }
                     }
-                } else {
-                    ArrayList<MessageObject> objs = dialogMessage.get(-channelId);
-                    if (objs != null) {
-                        for (int i = 0; i < objs.size(); ++i) {
-                            MessageObject obj = objs.get(i);
-                            for (int b = 0, size2 = ids.size(); b < size2; b++) {
-                                if (obj.getId() == ids.get(b)) {
-                                    obj.deleted = true;
-                                    break;
-                                }
-                            }
-                        }
-                    }
                 }
+            }
+            getMessagesStorage().getStorageQueue().postRunnable(() -> {
+                getMessagesStorage().deletePushMessages(dialogId, idsToDelete);
+                ArrayList<Long> dialogIds = getMessagesStorage().markMessagesAsDeleted(dialogId, idsToDelete, false, true, 0, 0);
+                getMessagesStorage().updateDialogsWithDeletedMessages(dialogId, channelId, idsToDelete, dialogIds);
             });
-            getMessagesStorage().deletePushMessages(dialogId, ids);
-            ArrayList<Long> dialogIds = getMessagesStorage().markMessagesAsDeleted(dialogId, ids, false, true, 0, 0);
-            getMessagesStorage().updateDialogsWithDeletedMessages(dialogId, channelId, ids, dialogIds);
         });
     }
 
