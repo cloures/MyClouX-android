@@ -9407,7 +9407,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     private boolean shouldPreserveDeletedMessage(long dialogId, int messageId) {
-        if (!ExteraConfig.ghostAntiDelete) {
+        if (!ExteraConfig.getGhostAntiDelete()) {
             return false;
         }
         if (dialogId == 0) {
